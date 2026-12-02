@@ -1,0 +1,2 @@
+pytest>=8
+playwright>=1.40  # pruebas en navegador (usa Edge instalado: channel='msedge')

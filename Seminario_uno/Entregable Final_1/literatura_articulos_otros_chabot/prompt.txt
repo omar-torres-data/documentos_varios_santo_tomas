@@ -1,0 +1,77 @@
+Actúa como asistente de investigación académica. En esta carpeta están los PDF de los documentos que seleccioné para mi trabajo de grado: "Estrategia de aprendizaje mediante un chatbot para los fundamentos del desarrollo algorítmico en la Maestría en Análisis de Datos y Sistemas Inteligentes".
+
+TAREA
+Lee cada PDF y genera un archivo llamado "matriz_bibliografica.csv" que organice la búsqueda bibliográfica de forma académica y profesional.
+
+REGLA PRINCIPAL: NO INVENTAR
+- Toma los datos del documento (autores, año, título, fuente, volumen, número, páginas, país, idioma, palabras clave, tema) únicamente del contenido del PDF.
+- Toma los datos de la búsqueda (buscador, fecha, ecuación, URL, DOI) únicamente de la TABLA DE CRUCE de abajo.
+- Si un dato no aparece en ninguna de las dos fuentes, escribe "No reportado". No lo deduzcas, no lo completes de memoria y no lo busques en internet.
+- No incluyas cifras, resultados estadísticos ni conclusiones que no estén escritos en el documento.
+
+TABLA DE CRUCE (búsquedas que hice)
+Relaciona cada PDF con una fila de esta tabla comparando primero el DOI impreso en el PDF y, si no tiene DOI, el título.
+
+| Documento | Buscador | Fecha de consulta | URL del sitio | DOI o handle |
+|---|---|---|---|---|
+| Suarez-Carvajal et al. (2026). Programación en parejas asistida por inteligencia artificial en educación superior de computación | ResearchRabbit | 30/10/2026 | https://revistas.unab.edu.co/rcc/article/view/5739 | https://doi.org/10.29375/25392115.5739 |
+| De La Cruz Apari y Mere Jiménez (2023). Implementación de un chatbot con inteligencia artificial para mejorar el aprendizaje de algoritmos en los estudiantes de una universidad pública | ResearchRabbit | 30/10/2026 | https://repositorio.autonomadeica.edu.pe/handle/20.500.14441/2682 | http://hdl.handle.net/20.500.14441/2682 |
+| Velilla Hernández y Valencia (2024). Enseñanza y aprendizaje de programación en cursos de pregrado en la era del AI y ChatGPT | ResearchRabbit | 30/10/2026 | https://acofipapers.org/index.php/eiei/article/view/3594 | https://doi.org/10.26507/paper.3594 |
+| Aruleba et al. (2025). A scoping review of student and educator engagement with large language models in introductory programming education | ACM Digital Library | 30/10/2026 | https://dl.acm.org/doi/10.1145/3754508.3754517 | https://doi.org/10.1145/3754508.3754517 |
+| Scholl y Kiesler (2025). SCRIPT – Supportive chatbot for resolving introductory programming tasks | ACM Digital Library | 30/10/2026 | No reportado | https://doi.org/10.1145/3724389.3730786 |
+| Laboratorio de Economía de la Educación (2023). Deserción en la educación superior en Colombia (Informe n.º 74) | Búsqueda web | 29/10/2026 | https://www.javeriana.edu.co/recursosdb/5581483/8102914/INFORME-74-DESERCIO%CC%81N-EDU-SUPERIOR2023.pdf | No tiene |
+| Liu, Golen y Raj (2022). Developing a hands-on data science curriculum for non-computing majors | ASEE PEER | 04/11/2026 | https://peer.asee.org/41966 | https://doi.org/10.18260/1-2--41966 |
+
+Ecuaciones de búsqueda por buscador:
+- ResearchRabbit: ("chatbot" OR "asistente virtual") AND ("desarrollo algorítmico" OR "programación") AND ("estrategia de aprendizaje" OR "enseñanza")
+- ACM Digital Library: ("chatbot" OR "conversational agent") AND ("programming education" OR "teaching programming" OR "introductory programming")
+- Búsqueda web y ASEE PEER: "Sin ecuación (búsqueda dirigida)"
+
+Resultados totales por búsqueda (para el resumen final, no para la matriz):
+- ResearchRabbit: 678 resultados
+- ACM Digital Library: 102 resultados
+
+Si un PDF no coincide con ninguna fila de la tabla, no lo agregues a la matriz. Lístalo al final como "Documento sin cruce" y pregúntame de dónde salió.
+
+COLUMNAS DEL CSV (en este orden)
+1. ID: código consecutivo D01, D02, D03...
+2. Autores: apellidos e iniciales, como aparecen en el PDF
+3. Año
+4. Título: completo, en el idioma original
+5. Tipo de documento: artículo de revista, ponencia, tesis, póster, informe o revisión de literatura
+6. Fuente: nombre de la revista, congreso, repositorio o institución
+7. Volumen
+8. Número
+9. Páginas
+10. DOI o handle: de la tabla de cruce
+11. URL del sitio: de la tabla de cruce
+12. Buscador: de la tabla de cruce
+13. Ecuación de búsqueda: según el buscador
+14. Fecha de consulta: de la tabla de cruce, en formato dd/mm/aaaa
+15. País: país de la institución de los autores
+16. Idioma
+17. Palabras clave: las que declara el documento, separadas por comas
+18. Tema: una frase que resuma de qué trata el documento, según su resumen
+19. Estado: "Seleccionado"
+20. Archivo: nombre del PDF después de renombrarlo
+21. Referencia APA 7: construida solo con los datos de las columnas anteriores
+
+VERIFICACIÓN CRUZADA
+Si el DOI, el año o el título impreso en el PDF no coincide con la tabla de cruce, no corrijas nada por tu cuenta. Anota la diferencia en una lista aparte y muéstramela al final.
+
+FORMATO DEL CSV
+- Codificación UTF-8 con BOM, para que Excel muestre bien las tildes y la ñ.
+- Separador punto y coma (;), porque uso Excel en configuración de Colombia.
+- Encierra entre comillas dobles todos los campos de texto.
+- Ordena las filas por año (de más reciente a más antiguo) y luego por primer autor.
+
+ORGANIZACIÓN DE LOS ARCHIVOS
+- Renombra cada PDF con el formato: ID_Año_PrimerAutor_TituloCorto.pdf
+  Ejemplo: D01_2026_SuarezCarvajal_ProgramacionParejasIA.pdf
+  Sin tildes, sin espacios y con un título corto de máximo 4 palabras.
+- Antes de renombrar, muéstrame la lista de nombres nuevos y espera mi aprobación.
+
+AL TERMINAR
+1. Muéstrame una vista previa de la tabla.
+2. Lista los campos que quedaron como "No reportado".
+3. Muéstrame las diferencias encontradas en la verificación cruzada y los documentos sin cruce.

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predicción de Readmisión Hospitalaria en Pacientes con Diabetes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a121c;
+    --bg-panel: #101b28;
+    --bg-panel-2: #142331;
+    --line: #223447;
+    --line-soft: #182635;
+    --text: #e8eef4;
+    --text-dim: #8fa5b8;
+    --text-dimmer: #5d7386;
+    --teal: #2dd4bf;
+    --teal-soft: rgba(45,212,191,0.12);
+    --amber: #f2a93b;
+    --amber-soft: rgba(242,169,59,0.14);
+    --red: #e2574c;
+    --red-soft: rgba(226,87,76,0.14);
+    --violet: #8b8fe8;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+
+  html,body{
+    height:100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow:hidden;
+  }
+
+  body{
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(45,212,191,0.06), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(242,169,59,0.05), transparent 45%);
+  }
+
+  .ambient{
+    position:fixed; inset:0; pointer-events:none; z-index:0; opacity:0.5;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 34px 34px;
+    mask-image: radial-gradient(ellipse at 50% 40%, black 0%, transparent 75%);
+  }
+
+  .deck{ position:relative; width:100vw; height:100vh; }
+
+  /* ---------- Threshold progress bar (signature element) ---------- */
+  .threshold-track{
+    position:fixed; top:0; left:0; right:0; height:3px;
+    background: var(--line-soft); z-index:50;
+  }
+  .threshold-fill{
+    height:100%; width:0%;
+    background: linear-gradient(90deg, var(--teal), var(--amber));
+    transition: width 0.65s cubic-bezier(.65,.05,.36,1);
+  }
+  .threshold-label{
+    position:fixed; top:14px; right:28px; z-index:50;
+    font-family: var(--font-mono); font-size:11px; letter-spacing:0.06em;
+    color: var(--text-dimmer); text-transform:uppercase;
+    display:flex; gap:8px; align-items:center;
+  }
+  .threshold-label b{ color: var(--amber); font-weight:600; }
+
+  /* ---------- Slides ---------- */
+  .slide{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; justify-content:center;
+    padding: 8vh 9vw 9vh 9vw;
+    opacity:0; visibility:hidden;
+    transform: translateX(60px) scale(0.98);
+    transition: opacity 0.55s cubic-bezier(.4,0,.2,1), transform 0.6s cubic-bezier(.4,0,.2,1), visibility 0s linear 0.6s;
+    z-index:1;
+  }
+  .slide.active{
+    opacity:1; visibility:visible; transform: translateX(0) scale(1);
+    z-index:2;
+    transition: opacity 0.55s cubic-bezier(.4,0,.2,1), transform 0.6s cubic-bezier(.4,0,.2,1), visibility 0s linear 0s;
+  }
+  .slide.exit-left{ transform: translateX(-60px) scale(0.98); }
+
+  .kicker{
+    font-family: var(--font-mono); font-size:12.5px; letter-spacing:0.14em;
+    text-transform:uppercase; color: var(--teal); font-weight:600;
+    display:flex; align-items:center; gap:10px; margin-bottom:18px;
+  }
+  .kicker::before{
+    content:''; display:inline-block; width:22px; height:1px; background: var(--teal);
+  }
+
+  h1.title{
+    font-family: var(--font-display); font-weight:600;
+    font-size: clamp(2rem, 4.2vw, 3.4rem); line-height:1.08; letter-spacing:-0.01em;
+    max-width: 20ch; color: var(--text);
+  }
+  h1.title em{ font-style:normal; color: var(--amber); }
+
+  .lead{
+    font-size: clamp(1rem, 1.25vw, 1.2rem); color: var(--text-dim);
+    max-width: 62ch; margin-top:20px; line-height:1.65; font-weight:400;
+  }
+
+  .content-row{ display:flex; gap:5vw; margin-top:40px; align-items:flex-start; flex-wrap:wrap; }
+  .col{ flex:1; min-width:280px; }
+
+  /* bullet list */
+  .flow-list{ list-style:none; margin-top: 8px; }
+  .flow-list li{
+    position:relative; padding: 14px 0 14px 30px; border-bottom:1px solid var(--line-soft);
+    font-size:0.98rem; color: var(--text); line-height:1.5;
+  }
+  .flow-list li:last-child{ border-bottom:none; }
+  .flow-list li::before{
+    content:''; position:absolute; left:0; top:22px; width:9px; height:9px;
+    border-radius:50%; background: var(--teal); box-shadow:0 0 0 3px var(--teal-soft);
+  }
+  .flow-list li b{ color: var(--text); font-weight:600; }
+  .flow-list li .sub{ color: var(--text-dim); font-size:0.9rem; display:block; margin-top:3px; }
+  .flow-list.amber li::before{ background: var(--amber); box-shadow:0 0 0 3px var(--amber-soft); }
+
+  /* stat cards */
+  .stat-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap:16px; margin-top:36px; }
+  .stat-card{
+    background: var(--bg-panel); border:1px solid var(--line); border-radius:10px;
+    padding:20px 18px; position:relative; overflow:hidden;
+  }
+  .stat-card .stat-num{
+    font-family: var(--font-mono); font-size:1.9rem; font-weight:700; color: var(--teal);
+    letter-spacing:-0.02em;
+  }
+  .stat-card.hi .stat-num{ color: var(--amber); }
+  .stat-card .stat-label{
+    margin-top:8px; font-size:0.78rem; color: var(--text-dim); text-transform:uppercase;
+    letter-spacing:0.06em; font-weight:500;
+  }
+
+  /* pills / tags */
+  .tag-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:24px; }
+  .tag{
+    font-family: var(--font-mono); font-size:0.78rem; padding:6px 12px; border-radius:20px;
+    border:1px solid var(--line); color: var(--text-dim); background: var(--bg-panel);
+  }
+
+  /* model cards */
+  .model-grid{ display:grid; grid-template-columns: repeat(4,1fr); gap:14px; margin-top:34px; }
+  .model-card{
+    background: var(--bg-panel); border:1px solid var(--line); border-radius:12px; padding:20px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .model-card .m-idx{ font-family:var(--font-mono); font-size:0.72rem; color: var(--text-dimmer); }
+  .model-card .m-name{ font-family:var(--font-display); font-size:1.05rem; font-weight:600; }
+  .model-card .m-desc{ font-size:0.84rem; color: var(--text-dim); line-height:1.5; }
+  .model-card.accent{ border-color: rgba(242,169,59,0.4); background: linear-gradient(180deg, rgba(242,169,59,0.06), var(--bg-panel)); }
+
+  /* comparison table */
+  .table-wrap{ margin-top:34px; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  table{ width:100%; border-collapse:collapse; font-family: var(--font-mono); font-size:0.86rem; }
+  thead th{
+    background: var(--bg-panel-2); color: var(--text-dim); font-weight:600; text-align:left;
+    padding:14px 18px; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em;
+    border-bottom:1px solid var(--line);
+  }
+  thead th:first-child{ font-family: var(--font-body); }
+  tbody td{ padding:13px 18px; border-bottom:1px solid var(--line-soft); color: var(--text); }
+  tbody td:first-child{ font-family: var(--font-body); color: var(--text-dim); font-weight:500; }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr.best td{ color: var(--amber); font-weight:700; }
+  td.rowname{ min-width:170px; }
+
+  /* threshold visual */
+  .gauge-wrap{ margin-top:44px; }
+  .gauge-track{
+    position:relative; height:10px; border-radius:6px; background: var(--bg-panel-2);
+    border:1px solid var(--line); overflow:visible;
+  }
+  .gauge-fill{ position:absolute; left:0; top:0; bottom:0; border-radius:6px; background: linear-gradient(90deg, var(--teal), var(--amber)); }
+  .gauge-point{
+    position:absolute; top:50%; width:18px; height:18px; border-radius:50%;
+    background: var(--bg); border:3px solid var(--amber); transform: translate(-50%,-50%);
+  }
+  .gauge-labels{ display:flex; justify-content:space-between; margin-top:10px; font-family: var(--font-mono); font-size:0.75rem; color: var(--text-dimmer); }
+  .gauge-callout{ margin-top:20px; font-size:0.9rem; color:var(--text-dim); max-width:60ch; }
+  .gauge-callout b{ color: var(--text); }
+
+  /* two-col metric compare (recall/precision) */
+  .metric-compare{ display:flex; gap:40px; margin-top:30px; flex-wrap:wrap; }
+  .metric-item{ flex:1; min-width:200px; }
+  .metric-item .m-label{ font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; color: var(--text-dim); margin-bottom:10px; }
+  .metric-bar-bg{ height:26px; background: var(--bg-panel-2); border-radius:6px; border:1px solid var(--line); overflow:hidden; position:relative; }
+  .metric-bar-fill{ height:100%; border-radius:6px 0 0 6px; display:flex; align-items:center; padding-left:10px; font-family:var(--font-mono); font-size:0.78rem; font-weight:600; color:#08121a; }
+
+  /* footnote / quote */
+  .footnote{ margin-top: 36px; font-size:0.85rem; color: var(--text-dimmer); border-left:2px solid var(--line); padding-left:14px; max-width:60ch; }
+
+  /* closing slide */
+  .closing-mark{ font-family: var(--font-display); font-size: clamp(2.4rem, 6vw, 5rem); font-weight:600; letter-spacing:-0.02em; }
+  .closing-mark em{ color:var(--teal); font-style:normal; }
+  .team-row{ display:flex; gap:60px; margin-top:44px; flex-wrap:wrap; }
+  .team-item .t-role{ font-family:var(--font-mono); font-size:0.72rem; color: var(--text-dimmer); text-transform:uppercase; letter-spacing:0.08em; }
+  .team-item .t-name{ font-family:var(--font-display); font-size:1.2rem; margin-top:4px; }
+
+  /* title slide */
+  .title-slide{ justify-content:center; align-items:flex-start; }
+  .title-slide .badge{
+    font-family:var(--font-mono); font-size:0.75rem; color: var(--text-dim);
+    border:1px solid var(--line); padding:6px 14px; border-radius:20px; margin-bottom:26px;
+    letter-spacing:0.04em;
+  }
+  .title-slide h1{ font-size: clamp(2.3rem, 5.4vw, 4.4rem); max-width:17ch; }
+  .meta-row{ display:flex; gap:48px; margin-top:56px; flex-wrap:wrap; }
+  .meta-item .meta-k{ font-family:var(--font-mono); font-size:0.7rem; color:var(--text-dimmer); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:6px;}
+  .meta-item .meta-v{ font-size:0.95rem; color: var(--text); }
+
+  /* nav controls */
+  .nav-btn{
+    position:fixed; top:50%; transform:translateY(-50%); z-index:60;
+    width:46px; height:46px; border-radius:50%; border:1px solid var(--line);
+    background: rgba(16,27,40,0.7); backdrop-filter: blur(6px); color: var(--text);
+    font-size:1.3rem; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition: border-color 0.2s, background 0.2s, transform 0.2s;
+  }
+  .nav-btn:hover{ border-color: var(--teal); color: var(--teal); }
+  .nav-btn.prev{ left:24px; }
+  .nav-btn.next{ right:24px; }
+  .nav-btn:disabled{ opacity:0.25; cursor:default; }
+  .nav-btn:disabled:hover{ border-color:var(--line); color:var(--text); }
+
+  .counter{
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%); z-index:60;
+    font-family: var(--font-mono); font-size:0.8rem; color: var(--text-dimmer);
+    letter-spacing:0.05em; display:flex; align-items:center; gap:6px;
+  }
+  .counter .cur{ color: var(--amber); font-weight:700; }
+
+  .section-flag{
+    position:fixed; bottom:26px; left:9vw; z-index:60;
+    font-family: var(--font-mono); font-size:0.72rem; color: var(--text-dimmer);
+    letter-spacing:0.08em; text-transform:uppercase;
+  }
+
+  @media (max-width: 820px){
+    .stat-grid{ grid-template-columns: repeat(2,1fr); }
+    .model-grid{ grid-template-columns: repeat(2,1fr); }
+    .content-row{ gap:24px; }
+    .nav-btn{ width:38px; height:38px; }
+    .section-flag{ display:none; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .slide, .threshold-fill{ transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="ambient"></div>
+<div class="threshold-track"><div class="threshold-fill" id="thresholdFill"></div></div>
+<div class="threshold-label">umbral de decisión <b id="thresholdVal">0.00</b></div>
+
+<div class="deck" id="deck">
+
+  <!-- 1. PORTADA -->
+  <section class="slide title-slide" data-flag="Portada">
+    <div class="badge">PROYECTO · CIENCIA DE DATOS</div>
+    <h1 class="title">Predicción de Readmisión Hospitalaria en Pacientes con <em>Diabetes</em></h1>
+    <p class="lead">Modelos de Machine Learning aplicados a más de 100,000 registros clínicos de 130 hospitales de Estados Unidos, para anticipar el reingreso hospitalario y apoyar decisiones clínicas tempranas.</p>
+    <div class="meta-row">
+      <div class="meta-item"><div class="meta-k">Estudiantes</div><div class="meta-v">Omar A. Torres · Diego Alejandro Roa Lara</div></div>
+      <div class="meta-item"><div class="meta-k">Docente</div><div class="meta-v">Diego Ricardo Paez Arcila</div></div>
+      <div class="meta-item"><div class="meta-k">Universidad</div><div class="meta-v">Santo Tomás</div></div>
+      <div class="meta-item"><div class="meta-k">Fecha</div><div class="meta-v">12 de septiembre de 2026</div></div>
+    </div>
+  </section>
+
+  <!-- 2. INTRODUCCION -->
+  <section class="slide" data-flag="Introducción">
+    <div class="kicker">01 — Introducción</div>
+    <h1 class="title">Un reingreso hospitalario evitable es una señal de alerta clínica y financiera</h1>
+    <div class="content-row">
+      <div class="col">
+        <p class="lead" style="margin-top:0;">Cuando un paciente diabético regresa al hospital en menos de 30 días, suele indicar que el tratamiento inicial no fue suficiente o que faltaron mecanismos de seguimiento.</p>
+        <p class="lead">La pregunta que guía el proyecto: <b style="color:var(--text)">¿es posible predecir, a partir de los datos clínicos disponibles durante la hospitalización, si un paciente será readmitido?</b></p>
+      </div>
+      <div class="col">
+        <div class="stat-grid" style="grid-template-columns:1fr; margin-top:0;">
+          <div class="stat-card"><div class="stat-num">+100K</div><div class="stat-label">Registros clínicos analizados</div></div>
+          <div class="stat-card hi"><div class="stat-num">130</div><div class="stat-label">Hospitales de EE.UU. · 1999–2008</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PROBLEMA -->
+  <section class="slide" data-flag="Problema">
+    <div class="kicker">02 — Planteamiento del problema</div>
+    <h1 class="title">Clasificación binaria supervisada: <em>¿readmitido o no?</em></h1>
+    <div class="content-row">
+      <div class="col">
+        <ul class="flow-list">
+          <li><b>Variable original:</b> tres categorías — menor a 30 días, mayor a 30 días, No.<span class="sub">Se unificaron las dos primeras en una sola clase "Readmitido".</span></li>
+          <li><b>Objetivo del modelo:</b> aprender f(X) a partir de edad, tiempo de estancia, procedimientos, medicamentos y diagnósticos, para predecir la clase binaria Y.</li>
+          <li><b>Reto central:</b> desbalance de clases entre pacientes readmitidos y no readmitidos.<span class="sub">Exige priorizar recall y AUC por encima del accuracy general.</span></li>
+        </ul>
+      </div>
+      <div class="col">
+        <div class="tag-row" style="margin-top:0;">
+          <span class="tag">Readmitido</span>
+          <span class="tag">No readmitido</span>
+        </div>
+        <div class="footnote">La unificación de clases fortalece la señal predictiva: "menor a 30" y "mayor a 30" comparten patrones clínicos difíciles de separar entre sí.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. DATASET -->
+  <section class="slide" data-flag="Dataset">
+    <div class="kicker">03 — Dataset</div>
+    <h1 class="title">Diabetes 130 US Hospitals <em>(1999–2008)</em></h1>
+    <p class="lead" style="margin-top:14px;">Disponible en Kaggle. Cada registro representa la hospitalización de un paciente diabético e incluye variables demográficas, clínicas del encuentro, historial previo y medicación específica.</p>
+    <div class="model-grid" style="margin-top:30px;">
+      <div class="model-card"><div class="m-idx">GRUPO 01</div><div class="m-name">Demográficas</div><div class="m-desc">Edad, género, raza.</div></div>
+      <div class="model-card"><div class="m-idx">GRUPO 02</div><div class="m-name">Clínicas del encuentro</div><div class="m-desc">Estancia, procedimientos, diagnósticos (diag_1–3).</div></div>
+      <div class="model-card"><div class="m-idx">GRUPO 03</div><div class="m-name">Historial previo</div><div class="m-desc">Visitas ambulatorias, urgencias y hospitalizaciones previas.</div></div>
+      <div class="model-card accent"><div class="m-idx">GRUPO 04</div><div class="m-name">Medicación específica</div><div class="m-desc">24 variables de dosis/prescripción (metformina, insulina, etc.).</div></div>
+    </div>
+    <div class="footnote">Fuente: kaggle.com/datasets/razanihababdellatif/diabetes-hospital-readmission-dataset</div>
+  </section>
+
+  <!-- 5. DIFICULTAD DEL DATASET -->
+  <section class="slide" data-flag="Dificultad">
+    <div class="kicker">04 — Dificultad del dataset</div>
+    <h1 class="title">Un techo de desempeño <em>bien documentado</em></h1>
+    <div class="content-row">
+      <div class="col">
+        <p class="lead" style="margin-top:0;">La literatura reporta consistentemente AUC entre <b style="color:var(--amber)">0.65 y 0.70</b>, incluso con modelos avanzados como XGBoost o redes neuronales profundas. Obtener resultados similares no es una limitación: es evidencia de una metodología correcta.</p>
+      </div>
+      <div class="col">
+        <ul class="flow-list amber">
+          <li><b>Desbalance de clases</b><span class="sub">favorece a la clase mayoritaria sin técnicas de balanceo.</span></li>
+          <li><b>Alta cardinalidad y valores faltantes</b><span class="sub">medical_specialty y payer_code, con decenas de categorías.</span></li>
+          <li><b>Códigos ICD-9 sin agrupar</b><span class="sub">diag_1, diag_2 y diag_3 requieren agrupación clínica para aportar señal.</span></li>
+          <li><b>Factores externos no capturados</b><span class="sub">acceso a atención posterior, situación socioeconómica, apoyo familiar.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. PREPARACION Y LIMPIEZA -->
+  <section class="slide" data-flag="Preparación">
+    <div class="kicker">05 — Preparación y limpieza de datos</div>
+    <h1 class="title">De datos crudos a un dataset entrenable</h1>
+    <div class="content-row">
+      <div class="col">
+        <ul class="flow-list">
+          <li><b>Valores ocultos:</b> el carácter "?" se usaba como marcador de nulo en weight, payer_code, medical_specialty, race y diag_1–3 → reemplazado por NaN.</li>
+          <li><b>Columnas eliminadas:</b> encounter_id y patient_nbr (identificadores); weight (97% faltante); payer_code y medical_specialty (alta cardinalidad); diag_1–3 (se conserva number_diagnoses).</li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul class="flow-list">
+          <li><b>Prevención de data leakage:</b> un mismo paciente puede tener varias hospitalizaciones → se conservó solo el primer encuentro por paciente.</li>
+          <li><b>Filas nulas críticas:</b> se eliminaron los registros con race nulo.</li>
+          <li><b>Transformación categórica:</b> age y A1Cresult como variables ordinales; medicamentos y nominales vía one-hot encoding.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. METODOLOGIA -->
+  <section class="slide" data-flag="Metodología">
+    <div class="kicker">06 — Modelos y metodología</div>
+    <h1 class="title">Cuatro modelos, un mismo desafío</h1>
+    <div class="model-grid">
+      <div class="model-card"><div class="m-idx">BASELINE</div><div class="m-name">Regresión Logística</div><div class="m-desc">Modelo interpretable, penalización L1, punto de referencia.</div></div>
+      <div class="model-card"><div class="m-idx">ENSAMBLE</div><div class="m-name">Random Forest</div><div class="m-desc">Múltiples árboles de decisión con class_weight balanceado.</div></div>
+      <div class="model-card"><div class="m-idx">ENSAMBLE</div><div class="m-name">Gradient Boosting</div><div class="m-desc">Corrección iterativa de errores + GridSearchCV.</div></div>
+      <div class="model-card accent"><div class="m-idx">RED NEURONAL</div><div class="m-name">MLP (68 → 2 capas ocultas)</div><div class="m-desc">ReLU en capas ocultas, sigmoide de salida.</div></div>
+    </div>
+    <div class="tag-row">
+      <span class="tag">Split 70/30 estratificado</span>
+      <span class="tag">class_weight balanceado</span>
+      <span class="tag">Métrica prioritaria: F1 · ROC-AUC</span>
+    </div>
+  </section>
+
+  <!-- 8. RESULTADOS TABLA -->
+  <section class="slide" data-flag="Resultados">
+    <div class="kicker">07 — Resultados comparativos</div>
+    <h1 class="title">Comparación de los cuatro modelos</h1>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Métrica</th><th>Reg. Logística</th><th>Random Forest</th><th>Gradient Boosting</th><th>Red Neuronal</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="rowname">Accuracy</td><td>0.595</td><td>0.622</td><td>0.610</td><td>0.500</td></tr>
+          <tr class="best"><td class="rowname">ROC-AUC</td><td>0.618</td><td>0.657</td><td>0.652</td><td>0.640</td></tr>
+          <tr><td class="rowname">Precisión (clase 1)</td><td>0.50</td><td>0.53</td><td>0.51</td><td>0.44</td></tr>
+          <tr><td class="rowname">Recall (clase 1)</td><td>0.53</td><td>0.56</td><td>0.58</td><td>0.89</td></tr>
+          <tr><td class="rowname">F1-score (clase 1)</td><td>0.51</td><td>0.54</td><td>0.54</td><td>0.59</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="footnote">Random Forest lidera en ROC-AUC (0.657); la Red Neuronal domina en recall de la clase minoritaria (0.89) tras el ajuste de umbral.</div>
+  </section>
+
+  <!-- 9. RECALL vs PRECISION -->
+  <section class="slide" data-flag="Trade-off">
+    <div class="kicker">08 — El trade-off clínico</div>
+    <h1 class="title">Detectar más casos reales <em>tiene un costo</em></h1>
+    <p class="lead" style="margin-top:10px;">La Red Neuronal prioriza no dejar pasar readmisiones reales, sacrificando precisión general.</p>
+    <div class="metric-compare">
+      <div class="metric-item">
+        <div class="m-label">Recall clase 1 — Gradient Boosting</div>
+        <div class="metric-bar-bg"><div class="metric-bar-fill" style="width:58%; background:var(--teal);">0.58</div></div>
+      </div>
+      <div class="metric-item">
+        <div class="m-label">Recall clase 1 — Red Neuronal</div>
+        <div class="metric-bar-bg"><div class="metric-bar-fill" style="width:89%; background:var(--amber);">0.89</div></div>
+      </div>
+    </div>
+    <div class="metric-compare">
+      <div class="metric-item">
+        <div class="m-label">Precisión clase 1 — Gradient Boosting</div>
+        <div class="metric-bar-bg"><div class="metric-bar-fill" style="width:51%; background:var(--teal);">0.51</div></div>
+      </div>
+      <div class="metric-item">
+        <div class="m-label">Precisión clase 1 — Red Neuronal</div>
+        <div class="metric-bar-bg"><div class="metric-bar-fill" style="width:44%; background:var(--amber);">0.44</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. UMBRAL -->
+  <section class="slide" data-flag="Umbral">
+    <div class="kicker">09 — Ajuste del umbral de decisión</div>
+    <h1 class="title">Mover el umbral para priorizar el <em>recall clínico</em></h1>
+    <p class="lead" style="margin-top:10px;">Sobre la Red Neuronal, se buscó el umbral que maximiza el F1-score usando la curva Precision-Recall, en lugar del valor por defecto de 0.5.</p>
+    <div class="gauge-wrap">
+      <div class="gauge-track">
+        <div class="gauge-fill" style="width:100%;"></div>
+        <div class="gauge-point" style="left:73.8%;"></div>
+      </div>
+      <div class="gauge-labels"><span>0.0</span><span>0.369 · umbral óptimo</span><span>1.0</span></div>
+    </div>
+    <div class="gauge-callout">Al bajar el umbral de <b>0.5 a 0.369</b>, el modelo clasifica más casos como "readmitido", elevando el recall a <b>0.89</b> — clave en un contexto donde no detectar una readmisión real tiene mayor costo clínico que una falsa alarma.</div>
+  </section>
+
+  <!-- 11. CONCLUSIONES -->
+  <section class="slide" data-flag="Conclusiones">
+    <div class="kicker">10 — Conclusiones y limitaciones</div>
+    <h1 class="title">Lo que el modelo puede y no puede capturar</h1>
+    <div class="content-row">
+      <div class="col">
+        <ul class="flow-list">
+          <li><b>Random Forest</b> obtuvo el mejor ROC-AUC (0.657), seguido de Gradient Boosting (0.652) y la Red Neuronal (0.640); todos superan a Regresión Logística (0.618).</li>
+          <li>La <b>Red Neuronal</b> logró el mayor recall de la clase positiva (0.89) ajustando su umbral, el resultado más relevante desde el punto de vista clínico.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <ul class="flow-list amber">
+          <li>Los resultados (AUC 0.61–0.66) son consistentes con el techo de 0.65–0.70 reportado en la literatura: la limitación no está en los algoritmos, sino en la información disponible.</li>
+          <li><b>Limitación estructural:</b> factores como adherencia al tratamiento, apoyo social o comorbilidades no están registrados en el dataset.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. CIERRE -->
+  <section class="slide" data-flag="Cierre">
+    <div class="closing-mark">Gracias <em>·</em> Preguntas</div>
+    <p class="lead" style="max-width:50ch;">Predicción de Readmisión Hospitalaria en Pacientes con Diabetes — Ciencia de Datos, Universidad Santo Tomás.</p>
+    <div class="team-row">
+      <div class="team-item"><div class="t-role">Estudiante</div><div class="t-name">Omar A. Torres</div></div>
+      <div class="team-item"><div class="t-role">Estudiante</div><div class="t-name">Diego Alejandro Roa Lara</div></div>
+      <div class="team-item"><div class="t-role">Docente</div><div class="t-name">Diego Ricardo Paez Arcila</div></div>
+    </div>
+  </section>
+
+  <button class="nav-btn prev" id="prevBtn" aria-label="Anterior">‹</button>
+  <button class="nav-btn next" id="nextBtn" aria-label="Siguiente">›</button>
+  <div class="counter"><span class="cur" id="curNum">01</span><span>/</span><span id="totalNum">12</span></div>
+  <div class="section-flag" id="sectionFlag">Portada</div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let idx = 0;
+
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const curNum = document.getElementById('curNum');
+  const totalNum = document.getElementById('totalNum');
+  const sectionFlag = document.getElementById('sectionFlag');
+  const thresholdFill = document.getElementById('thresholdFill');
+  const thresholdVal = document.getElementById('thresholdVal');
+
+  totalNum.textContent = String(total).padStart(2,'0');
+
+  function render(prevIdx, direction){
+    slides.forEach((s, i) => {
+      s.classList.remove('active','exit-left');
+      if(i === idx){
+        s.classList.add('active');
+      } else if (i === prevIdx && direction === 'next'){
+        s.classList.add('exit-left');
+      }
+    });
+    curNum.textContent = String(idx+1).padStart(2,'0');
+    sectionFlag.textContent = slides[idx].dataset.flag || '';
+    const frac = idx / (total - 1);
+    thresholdFill.style.width = (frac*100).toFixed(1) + '%';
+    thresholdVal.textContent = frac.toFixed(2);
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === total - 1;
+  }
+
+  function goTo(newIdx){
+    if(newIdx < 0 || newIdx > total-1 || newIdx === idx) return;
+    const direction = newIdx > idx ? 'next' : 'prev';
+    const prevIdx = idx;
+    idx = newIdx;
+    render(prevIdx, direction);
+  }
+
+  prevBtn.addEventListener('click', () => goTo(idx-1));
+  nextBtn.addEventListener('click', () => goTo(idx+1));
+
+  document.addEventListener('keydown', (e) => {
+    if(['ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); goTo(idx+1); }
+    if(['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); goTo(idx-1); }
+    if(e.key === 'Home'){ goTo(0); }
+    if(e.key === 'End'){ goTo(total-1); }
+  });
+
+  // click on left/right thirds of the screen to navigate (ignore clicks on nav buttons)
+  document.getElementById('deck').addEventListener('click', (e) => {
+    if(e.target.closest('.nav-btn')) return;
+    const x = e.clientX;
+    const w = window.innerWidth;
+    if(x < w * 0.12){ goTo(idx-1); }
+    else if(x > w * 0.88){ goTo(idx+1); }
+  });
+
+  // touch swipe
+  let touchStartX = null;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend', (e) => {
+    if(touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if(Math.abs(dx) > 50){ dx < 0 ? goTo(idx+1) : goTo(idx-1); }
+    touchStartX = null;
+  }, {passive:true});
+
+  render(0, 'init');
+</script>
+</body>
+</html>

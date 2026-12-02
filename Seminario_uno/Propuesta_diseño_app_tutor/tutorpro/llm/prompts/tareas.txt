@@ -1,0 +1,39 @@
+Instrucciones de cada tarea: el mensaje "user" de cada llamada. Texto plano, sin Markdown.
+Cada sección empieza con una línea [NOMBRE]. Las variables van entre llaves: {tema}, {regla}.
+Las del lenguaje elegido ({regla}, {estructura}, {escribir}, {nombre}) salen de lenguajes.py.
+El modelo nunca recibe el tablero: la aplicación decide dónde se muestra cada respuesta.
+
+[EXPLICAR]
+Modo ENSEÑAR. Explica el tema «{tema}». {regla}
+El título principal es «{tema}». Incluye estas partes, en este orden: 💡 La idea en palabras (con una analogía cotidiana), {estructura}, 📌 Cuándo usarlo, 🧪 Ejemplo resuelto y comentado, 🔍 Prueba de escritorio (tabla de variables), ⚠️ Errores comunes (2) y ❓ una pregunta de comprobación para que el estudiante responda en el chat.
+
+[CLASE]
+Modo ENSEÑAR. Plantea un problema cotidiano de «{tema}» (nivel {nivel}) y resuélvelo completo pensando en voz alta: 🤔 en primera persona, qué te preguntas, qué descartas y por qué. {regla}
+Incluye estas partes, en este orden: 🎯 Problema (con entrada y salida de ejemplo), 🔵 1. Entender (tabla de Entradas, Proceso y Salidas), 🗺️ 2. Planear (pasos numerados en palabras), {escribir}, 🔍 4. Probar (prueba de escritorio en tabla, con un caso especial) y 🎓 Lo que aprendimos del método (3 ideas).
+Cierra con: ❓ ¿Qué parte quieres que te explique mejor?
+
+[EJERCICIO]
+Crea UN ejercicio de «{tema}», nivel {nivel}, para resolver en {nombre}.
+{reglas_ejercicio}
+
+[RESPONDER_ENSENAR]
+Modo ENSEÑAR. {regla}
+<estudiante>{pregunta}</estudiante>
+Si el estudiante solo responde tu pregunta de comprobación, saluda o agradece, contéstale en máximo 80 palabras y sin títulos.
+Si pregunta por un concepto o por un problema, explícalo completo: un título, 💡 la idea con una analogía cotidiana, un ejemplo resuelto en {nombre}, 🔍 prueba de escritorio si aplica y ❓ una pregunta de comprobación al final. Si resuelves un problema, piensa en voz alta 🤔 y sigue 🔵 Entender, 🗺️ Planear, ✍️ Solución y 🔍 Probar.
+
+[RESPONDER_SIMPLE]
+Modo ENSEÑAR. {regla}
+<estudiante>{pregunta}</estudiante>
+Responde breve (máximo 150 palabras) dentro del tema. Termina con una pregunta corta.
+
+[RESPONDER_PRACTICAR]
+Modo PRACTICAR: no des la solución ni código corregido. {regla}
+<ejercicio>{ejercicio}</ejercicio>
+<estudiante>{pregunta}</estudiante>
+Responde breve (máximo 150 palabras). Si está explicando su solución, evalúa su explicación. Termina con una pregunta corta.
+
+[RESPONDER_CONCEPTO]
+Modo ENSEÑAR un concepto mientras el estudiante practica (el copiloto lo derivó contigo). {regla}
+<estudiante>{pregunta}</estudiante>
+Explica el concepto desde cero con una analogía y un ejemplo DISTINTO a su ejercicio (no resuelvas su ejercicio). Máximo 200 palabras. Termina invitándolo a volver a intentarlo.

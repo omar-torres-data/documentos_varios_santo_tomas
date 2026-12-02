@@ -1,0 +1,267 @@
+% =====================================================================
+%  Problema central del trabajo de grado
+%  Omar Torres -- Maestría en Análisis de Datos y Sistemas Inteligentes
+%  Compilar con pdfLaTeX (Overleaf: Menu > Compiler > pdfLaTeX)
+% =====================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% ---------- Idioma y codificación ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+
+% ---------- Tipografía ----------
+\usepackage{newpxtext,newpxmath}   % Palatino
+\usepackage[scaled=0.92]{helvet}    % Sans para títulos
+\usepackage{microtype}
+\linespread{1.0}
+\renewcommand{\normalsize}{\fontsize{10.5pt}{12.8pt}\selectfont}  % cuerpo a 10.5 pt
+
+% ---------- Página ----------
+\usepackage[top=2cm,bottom=2cm,left=2.2cm,right=2.2cm,headheight=14pt,headsep=0.5cm]{geometry}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+
+% ---------- Color, tablas, figuras ----------
+\usepackage[table]{xcolor}
+\usepackage{tabularx,booktabs,array}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,babel}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+
+% ---------- Enlaces ----------
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{
+  pdftitle={Problema central del trabajo de grado},
+  pdfauthor={Omar Torres},
+  pdfsubject={Maestría en Análisis de Datos y Sistemas Inteligentes},
+  colorlinks=true, linkcolor=azulOscuro, urlcolor=azulMedio
+}
+
+% ---------- Paleta (tomada del documento original) ----------
+\definecolor{azulOscuro}{HTML}{1F3864}
+\definecolor{azulMedio}{HTML}{2E75B6}
+\definecolor{azulClaro}{HTML}{DEEAF6}
+\definecolor{naranjaClaro}{HTML}{FBE4D5}
+\definecolor{naranjaBorde}{HTML}{C55A11}
+\definecolor{grisTabla}{HTML}{D9D9D9}
+\definecolor{grisTexto}{HTML}{595959}
+
+% ---------- Datos del documento ----------
+\newcommand{\titulo}{Problema central del trabajo de grado}
+\newcommand{\estudiante}{Omar Torres}
+\newcommand{\programa}{Maestría en Análisis de Datos y Sistemas Inteligentes}
+\newcommand{\institucion}{Universidad Santo Tomás}
+\newcommand{\fecha}{6 de noviembre de 2026}
+
+% ---------- Encabezado y pie ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{grisTexto}\programa}
+\fancyhead[R]{\small\sffamily\color{grisTexto}\institucion}
+\fancyfoot[L]{\small\sffamily\color{grisTexto}\estudiante}
+\fancyfoot[R]{\small\sffamily\color{grisTexto}Página \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{azulMedio}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrule}{\hbox to\headwidth{\color{azulMedio}\leaders\hrule height \footrulewidth\hfill}}
+
+% ---------- Títulos de sección ----------
+% La línea va dentro de la misma caja que el título para que nunca se separen
+\newcommand{\tituloconlinea}[1]{\parbox[t]{\linewidth}{#1\par\vspace{-0.9ex}{\color{azulMedio}\rule{\linewidth}{0.8pt}}}}
+\titleformat{\section}
+  {\sffamily\large\bfseries\color{azulOscuro}}
+  {}{0pt}{\tituloconlinea}
+\titleformat{\subsection}
+  {\sffamily\normalsize\bfseries\itshape\color{azulMedio}}
+  {}{0pt}{}
+\titlespacing*{\section}{0pt}{0.9em}{0.45em}
+\titlespacing*{\subsection}{0pt}{0.5em}{0.15em}
+
+% ---------- Párrafos y leyendas ----------
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4em}
+\captionsetup{font={small,it},labelsep=period,justification=centering,skip=4pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\captionsetup[table]{position=top,skip=3pt}
+
+% ---------- Cajas ----------
+\newtcolorbox{cajaecuacion}{enhanced,breakable,colback=azulClaro!45,colframe=azulMedio,
+  boxrule=0.6pt,arc=2pt,left=8pt,right=8pt,top=3pt,bottom=3pt,before skip=4pt,after skip=6pt}
+\newtcolorbox{cajapregunta}{enhanced,colback=azulClaro!60,colframe=azulOscuro,
+  boxrule=0pt,leftrule=4pt,arc=0pt,left=10pt,right=10pt,top=5pt,bottom=5pt,before skip=2pt}
+
+% =====================================================================
+\begin{document}
+\normalsize
+
+% ---------- Bloque de título ----------
+\begin{center}
+  {\sffamily\small\color{grisTexto}\MakeUppercase{\institucion}}\par\vspace{0.25em}
+  {\sffamily\LARGE\bfseries\color{azulOscuro}\titulo}\par\vspace{0.3em}
+  {\color{azulMedio}\rule{0.35\linewidth}{1.2pt}}\par\vspace{0.25em}
+  {\large\textbf{Estudiante:} \estudiante\ \textperiodcentered\ \programa}\par\vspace{0.05em}
+  {\textbf{Fecha:} \fecha}
+\end{center}
+\vspace{-0.8em}
+
+% =====================================================================
+\section{Contexto}
+
+Los programas de posgrado en ciencia de datos abren las puertas a profesionales de
+disciplinas diversas que, en muchos casos, no tienen fundamentos de programación y
+algoritmia. Aun así, enfrentan desde el primer semestre asignaturas como
+\textit{machine learning}, que presuponen esos conocimientos. Esta brecha limita la
+apropiación de conocimiento y se refleja en retiros no deseados. Los modelos de
+lenguaje de gran escala (LLM) abren la posibilidad de ofrecer acompañamiento
+personalizado para cerrarla.
+
+Abordar este problema es pertinente porque la deserción implica pérdida de tiempo y
+recursos a los estudiantes e instituciones, de otro lado la falta de cifras
+específicas sobre la deserción justifica un diagnóstico, y los modelos de lenguaje
+ofrecen una oportunidad con mucho potencial para la fundamentación de los futuros
+analistas de datos.
+
+% =====================================================================
+\section{Árbol de problemas}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    caja/.style={draw, rounded corners=2pt, align=center, text width=2.85cm,
+                 inner sep=4pt, line width=0.6pt},
+    efecto/.style={caja, fill=naranjaClaro, draw=naranjaBorde, minimum height=1.7cm},
+    causa/.style={caja, fill=azulClaro, draw=azulMedio, minimum height=2.3cm},
+    central/.style={draw=azulOscuro, fill=azulOscuro, text=white, rounded corners=2pt,
+                    align=center, text width=12.6cm, minimum height=1.15cm,
+                    font=\sffamily\small\bfseries},
+    etiqueta/.style={align=left, text width=2.3cm, anchor=west},
+    flecha/.style={-{Stealth[length=7pt,width=6pt]}, line width=1.1pt, color=grisTexto}
+  ]
+  % Columnas
+  \def\xA{3.75} \def\xB{7.15} \def\xC{10.55} \def\xD{13.95}
+
+  % Causas directas
+  \node[causa] (c1) at (\xA,0) {La diversidad de aspirantes de sectores socioeconómicos};
+  \node[causa] (c2) at (\xB,0) {Perfiles diversos con niveles desiguales de conocimiento algorítmico};
+  \node[causa] (c3) at (\xC,0) {No hay acompañamiento directo con un alto nivel de profundidad y de tiempos en la modalidad virtual};
+  \node[causa] (c4) at (\xD,0) {Ausencia de material pedagógico para fortalecer los presaberes};
+
+  % Problema central
+  \node[central] (pc) at ({(\xA+\xD)/2},2.3)
+    {Dificultades de los estudiantes de la maestría para desarrollar competencias algorítmicas};
+
+  % Efectos
+  \node[efecto] (e1) at (\xA,4.35) {Deserción de los estudiantes};
+  \node[efecto] (e2) at (\xB,4.35) {Desmotivación o frustración en el aprendizaje del conocimiento};
+  \node[efecto] (e3) at (\xC,4.35) {Confusiones en las temáticas};
+  \node[efecto] (e4) at (\xD,4.35) {Ausencia de tiempo para la profundización temática};
+  \node[efecto, minimum height=1.0cm] (e5) at (\xC,6.25) {Rutas de estudio confusas};
+
+  % Flechas (causa -> problema -> efecto)
+  \foreach \i/\x in {1/\xA,2/\xB,3/\xC,4/\xD}{
+    \draw[flecha] (c\i.north) -- (\x,0 |- pc.south);
+    \draw[flecha] (\x,0 |- pc.north) -- (e\i.south);
+  }
+  \draw[flecha] (e3.north) -- (e5.south);
+
+  % Etiquetas de nivel
+  \node[etiqueta] at (-0.15,4.35)  {\textbf{\normalsize Efectos}\\[1pt]\textit{Consecuencias}};
+  \node[etiqueta] at (-0.15,2.3) {\textbf{\normalsize Problema central}\\[1pt]\textit{Condición negativa}};
+  \node[etiqueta] at (-0.15,0)    {\textbf{\normalsize Causas directas}\\[1pt]\textit{Originan el problema}};
+\end{tikzpicture}
+\caption{Árbol de problemas. Fuente: elaboración propia.}
+\label{fig:arbol}
+\end{figure}
+
+Los estudiantes de la maestría presentan dificultades para desarrollar competencias
+algorítmicas, debido a la diversidad socioeconómica y académica de los aspirantes, sus
+niveles desiguales de conocimiento en algoritmos, la falta de acompañamiento directo en
+la modalidad virtual y la ausencia de material pedagógico para fortalecer los
+presaberes. Como consecuencia, se generan confusiones temáticas y rutas de estudio poco
+claras, falta de tiempo para profundizar, desmotivación y finalmente deserción.
+
+% =====================================================================
+\section{Idea articulada con la problemática}
+
+\textbf{Título:} Estrategia de aprendizaje mediante un chatbot para los fundamentos del
+desarrollo algorítmico en la Maestría en Análisis de Datos y Sistemas Inteligentes.
+
+\textbf{Objetivo general:} Construir un chatbot de aprendizaje que fortalezca los
+fundamentos algorítmicos de los estudiantes en la maestría.
+
+\textbf{Objetivos específicos:}
+\begin{enumerate}[label=\textbf{\color{azulMedio}\arabic*.}, leftmargin=1.6em, itemsep=0.25em, topsep=0pt]
+  \item Diagnosticar las dificultades algorítmicas de los estudiantes.
+  \item Desarrollar un chatbot con contenidos adaptados al nivel de cada estudiante.
+  \item Evaluar su efecto en el aprendizaje de los estudiantes.
+\end{enumerate}
+
+% =====================================================================
+\section{Estrategia de búsqueda}
+
+\subsection{Definición de la estrategia}
+Búsqueda en ResearchRabbit y ACM Digital Library de artículos y ponencias del 2022 al
+2026, en inglés y en español, sobre chatbots o IA para el aprendizaje de programación.
+
+\subsection{Palabras clave}
+Estrategia de aprendizaje con IA, chatbot, desarrollo algorítmico, estudiantes de
+posgrado.
+
+\subsection{Ecuación de búsqueda}
+\begin{cajaecuacion}
+\textbf{ResearchRabbit:} (``chatbot'' OR ``asistente virtual'') AND (``desarrollo
+algorítmico'' OR ``programación'') AND (``estrategia de aprendizaje'' OR
+``enseñanza'').
+
+\medskip
+\textbf{ACM Digital Library:} (``chatbot'' OR ``conversational agent'') AND
+(``programming education'' OR ``teaching programming'' OR ``introductory
+programming'').
+\end{cajaecuacion}
+
+\begin{table}[!htb]
+\centering
+\caption{Resultados de la búsqueda bibliográfica.}
+\label{tab:busqueda}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} c c c >{\raggedright\arraybackslash}X@{}}
+\toprule
+\rowcolor{grisTabla}
+\textbf{Buscador} & \textbf{Fecha} & \textbf{Resultados} & \textbf{Seleccionados} & \textbf{URL del artículo} \\
+\midrule
+ResearchRabbit & 30/10/2026 & 678 & 1 &
+  \url{https://revistas.unab.edu.co/rcc/article/view/5739}\newline
+  \url{https://doi.org/10.29375/25392115.5739} \\
+\rowcolor{gray!6}
+ResearchRabbit & 30/10/2026 & 678 & 1 &
+  \url{https://repositorio.autonomadeica.edu.pe/handle/20.500.14441/2682}\newline
+  \url{http://hdl.handle.net/20.500.14441/2682} \\
+ResearchRabbit & 30/10/2026 & 678 & 1 &
+  \url{https://acofipapers.org/index.php/eiei/article/view/3594?time=1793373000}\newline
+  \url{https://doi.org/10.26507/paper.3594} \\
+\rowcolor{gray!6}
+ACM Digital Library & 30/10/2026 & 102 & 1 &
+  \url{https://doi.org/10.1145/3754508.3754517} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Pregunta de investigación}
+
+\begin{cajapregunta}
+\itshape
+¿Cómo puede una estrategia de aprendizaje mediante un chatbot fortalecer los
+fundamentos del desarrollo algorítmico de los estudiantes de la Maestría en Análisis
+de Datos y Sistemas Inteligentes con niveles desiguales de conocimiento previo?
+\end{cajapregunta}
+
+\end{document}

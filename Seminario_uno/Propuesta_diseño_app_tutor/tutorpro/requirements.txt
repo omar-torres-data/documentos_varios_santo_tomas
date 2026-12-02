@@ -1,0 +1,3 @@
+streamlit>=1.67
+anthropic>=0.40
+requests>=2.31   # modelo local (API HTTP de Ollama)
